@@ -150,7 +150,7 @@
         "items": {
             "quant-terminal": {
                 "title": "Quant Terminal",
-                "description": "A market terminal in the browser, in the style of professional terminals: a command bar and 50 functions, such as candlestick charts (GP/GPC), relative rotation (RRG), the CDI rate implied for each Copom meeting from DI futures (CDIE), DI, Brazilian Treasury and US Treasury yield curves, Focus survey expectations, a stock screener and CVM financial statements. It uses only open data (Yahoo Finance, CVM, B3, Central Bank of Brazil, FRED and Tesouro Direto), processed by a Python pipeline on GitHub Actions and published as a static Next.js site on GitHub Pages."
+                "description": "A market terminal in the browser, in the style of professional terminals: a command bar and 91 functions, such as candlestick charts (GP/GPC), relative rotation (RRG), the CDI rate implied for each Copom meeting from DI futures (CDIE), DI, Brazilian Treasury and US Treasury yield curves, Focus survey expectations, a stock screener and CVM financial statements. It uses only open data (Yahoo Finance, CVM, B3, Central Bank of Brazil, FRED and Tesouro Direto), processed by a Python pipeline on GitHub Actions and published as a static Next.js site on GitHub Pages."
             },
             "monitor-b3": {
                 "title": "Monitor B3",
