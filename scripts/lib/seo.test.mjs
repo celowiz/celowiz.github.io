@@ -35,8 +35,8 @@ describe('SEO e PWA do portfólio', () => {
     assert.match(html, new RegExp(`<meta name="theme-color" content="${ink}"`));
   });
 
-  it('sitemap lista home, Estante, Second Brain, Lab, Mercado Hoje, Resultados e os subprojetos do Pages', () => {
-    for (const path of ['', 'books/', 'second-brain/', 'lab/', 'mercado-hoje/', 'resultados/', 'quant-terminal/', 'monitor-b3/', 'rrg/', 'hmm-regimes/', 'pairs-trading/', 'setores/', 'quant-notebooks/']) {
+  it('sitemap lista home, Sobre, Projetos, Estante, Second Brain, Lab, Mercado Hoje, Resultados e os subprojetos do Pages', () => {
+    for (const path of ['', 'about/', 'projects/', 'books/', 'second-brain/', 'lab/', 'mercado-hoje/', 'resultados/', 'quant-terminal/', 'monitor-b3/', 'rrg/', 'hmm-regimes/', 'pairs-trading/', 'setores/', 'quant-notebooks/']) {
       assert.match(sitemap, new RegExp(`<loc>https://celowiz\\.github\\.io/${path}</loc>`));
     }
   });
@@ -50,14 +50,34 @@ describe('SEO e PWA do portfólio', () => {
     assert.ok(html.indexOf('legacy-anchors') < html.indexOf('/src/main.tsx'));
   });
 
-  it('âncoras antigas da estante levam a /books/', () => {
+  it('âncoras antigas levam às páginas novas (e só elas)', () => {
     const script = html.match(/<script id="legacy-anchors">([\s\S]*?)<\/script>/)[1];
-    for (const [hash, expected] of [['#bookshelf', '/books/'], ['#books', '/books/'], ['#/bookshelf', '/books/'], ['#about', null], ['', null]]) {
+    const run = (hash, pathname = '/') => {
       let target = null;
-      const location = { hash, pathname: '/', replace: (url) => { target = url; } };
-      new Function('location', script)(location);
-      assert.equal(target, expected, hash);
+      new Function('location', script)({ hash, pathname, replace: (url) => { target = url; } });
+      return target;
+    };
+    for (const [hash, expected] of [
+      ['#bookshelf', '/books/'], ['#books', '/books/'], ['#/bookshelf', '/books/'],
+      ['#about', '/about/'], ['#projects', '/projects/'], ['#skills', '/about/#skills'], ['#hero', '/'],
+      ['#/second-brain', null], ['#/lab', null], ['#/mercado-hoje', null],
+      ['#constructor', null], ['#toString', null], ['#qualquer', null], ['', null],
+    ]) {
+      assert.equal(run(hash), expected, hash);
     }
+    assert.equal(run('#about', '/about/'), null);
+  });
+
+  it('as regras de /#/second-brain, /#/lab e /#/mercado-hoje seguem no main.tsx', async () => {
+    const main = await read('src/main.tsx');
+    for (const page of ['second-brain', 'lab', 'mercado-hoje']) assert.ok(main.includes(`window.location.hash.match(/^#\\/?${page}\\/?(.*)$/)`), page);
+  });
+
+  it('a home é só o hero: sem seções de conteúdo no App', async () => {
+    const app = await read('src/App.tsx');
+    assert.match(app, /<Hero \/>/);
+    for (const name of ['About', 'Skills', 'Projects', 'Bookshelf', 'Footer']) assert.doesNotMatch(app, new RegExp(`<${name}\\b`));
+    assert.match(await read('src/components/Hero.tsx'), /href="\/projects\/"/);
   });
 });
 
@@ -82,3 +102,39 @@ describe('/books/ e o redirecionamento /bookshelf/', async () => {
   });
 });
 
+
+describe('páginas /about/ e /projects/ e o stub /skills/', async () => {
+  const about = await read('about/index.html');
+  const projects = await read('projects/index.html');
+  const skills = await read('public/skills/index.html');
+  const en = JSON.parse(await read('src/i18n/en.json'));
+
+  for (const [slug, title, image, page] of [
+    ['about', 'Sobre mim · Marcelo Wizenberg', 'og-about.png', about],
+    ['projects', 'Projetos · Marcelo Wizenberg', 'og-projects.png', projects],
+  ]) {
+    it(`${slug}: title, canonical, description e og/twitter próprios`, () => {
+      assert.match(page, new RegExp(`<title>${title}</title>`));
+      assert.match(page, new RegExp(`<link rel="canonical" href="https://celowiz\\.github\\.io/${slug}/" />`));
+      assert.match(page, /<meta name="description" content="[^"]{40,}" \/>/);
+      assert.match(page, new RegExp(`og:url" content="https://celowiz\\.github\\.io/${slug}/"`));
+      assert.match(page, new RegExp(`og:image" content="https://celowiz\\.github\\.io/images/${image}"`));
+      assert.match(page, new RegExp(`twitter:image" content="https://celowiz\\.github\\.io/images/${image}"`));
+      assert.doesNotMatch(page, /__BOOKS_SUMMARY__|Bloomberg/);
+    });
+  }
+
+  it('não existe página /skills/: o stub vai para /about/#skills', () => {
+    assert.match(skills, /location\.replace\('\/about\/' \+ location\.search \+ '#skills'\)/);
+    assert.match(skills, /http-equiv="refresh" content="0; url=\/about\/#skills"/);
+    assert.match(skills, /rel="canonical" href="https:\/\/celowiz\.github\.io\/about\/"/);
+    assert.doesNotMatch(sitemap, /\/skills\//);
+  });
+
+  it('navbar: exatamente Sobre mim, Projetos e Livros (EN About, Projects, Books)', () => {
+    assert.deepEqual([pt.navbar.about, pt.navbar.projects, pt.navbar.books], ['Sobre mim', 'Projetos', 'Livros']);
+    assert.deepEqual([en.navbar.about, en.navbar.projects, en.navbar.books], ['About', 'Projects', 'Books']);
+    assert.equal(pt.about.title, 'Sobre mim');
+    assert.equal(en.about.title, 'About');
+  });
+});

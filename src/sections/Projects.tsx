@@ -131,9 +131,9 @@ export default function Projects() {
   const { trackProjectClick } = useAnalytics();
   const slug = (url: string) => url.split('/').filter(Boolean).pop() ?? url;
   return (
-    <section id="projects" className="scroll-mt-28 bg-ink py-24 sm:py-28">
+    <section id="projects" className="scroll-mt-28 bg-ink pt-28 pb-20 sm:pt-36">
       <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <h2 className="font-serif text-4xl tracking-tight text-paper sm:text-5xl">{t('projects.title')}</h2>
+        <h1 className="font-serif text-4xl tracking-tight text-paper sm:text-5xl">{t('projects.title')}</h1>
         <p className="mt-6 max-w-2xl text-lg text-paper/70">{t('projects.intro')}</p>
         <div className="mt-12">
           {projects.map((project, idx) => (

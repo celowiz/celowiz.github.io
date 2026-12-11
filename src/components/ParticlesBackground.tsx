@@ -1,9 +1,13 @@
 // src/components/ParticlesBackground.tsx
 import { useEffect, useMemo, useState } from "react";
+import { usePrefersReducedMotion } from "../hooks/usePrefersReducedMotion";
 
 export function Particles() {
   const [ParticlesComponent, setParticlesComponent] = useState<React.ComponentType<any> | null>(null);
   const [init, setInit] = useState(false);
+  const reduced = usePrefersReducedMotion();
+  // Celular: menos partículas, sem multiplicador retina e menos quadros por segundo.
+  const compact = typeof window !== "undefined" && window.matchMedia("(max-width: 767px)").matches;
 
   useEffect(() => {
     const loadParticles = async () => {
@@ -29,11 +33,11 @@ export function Particles() {
     () => ({
       fullScreen: { enable: false },
       background: { color: { value: "transparent" } },
-      fpsLimit: 60,
+      fpsLimit: compact ? 30 : 60,
       interactivity: {
         events: {
-          onHover: { enable: true, mode: "repulse" },
-          onClick: { enable: true, mode: "push" },
+          onHover: { enable: !reduced && !compact, mode: "repulse" },
+          onClick: { enable: !reduced && !compact, mode: "push" },
           resize: { enable: true },
         },
         modes: {
@@ -42,18 +46,19 @@ export function Particles() {
         },
       },
       particles: {
-        number: { value: 200, density: { enable: true, area: 800 } },
+        number: { value: compact ? 110 : 200, density: { enable: true, area: 800 } },
         color: { value: "#ffffff" },
         links: {
           enable: true,
           color: "#2dd4bf",
-          distance: 150,
+          distance: compact ? 120 : 150,
           opacity: 0.22,
           width: 1,
         },
         move: {
-          enable: true,
-          speed: 2,
+          // prefers-reduced-motion: as partículas ficam paradas (desenho estático).
+          enable: !reduced,
+          speed: compact ? 1.2 : 2,
           direction: "none",
           random: true,
           straight: false,
@@ -63,9 +68,9 @@ export function Particles() {
         opacity: { value: { min: 0.3, max: 0.8 } },
         shape: { type: "circle" },
       },
-      detectRetina: true,
+      detectRetina: !compact,
     }),
-    []
+    [reduced, compact]
   );
 
   if (!ParticlesComponent || !init) return null;

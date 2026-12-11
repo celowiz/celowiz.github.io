@@ -24,7 +24,7 @@ describe('ícones do site (prebuild)', () => {
 });
 
 describe('imagens de preview social (og:image)', async () => {
-  const { OG_WIDTH, OG_HEIGHT, homeOgSvg, secondBrainOgSvg, labOgSvg, mercadoHojeOgSvg, booksOgSvg, booksOgSlots, loadOgFonts } = await import('./og-images.mjs');
+  const { OG_WIDTH, OG_HEIGHT, homeOgSvg, secondBrainOgSvg, labOgSvg, mercadoHojeOgSvg, booksOgSvg, booksOgSlots, aboutOgSvg, projectsOgSvg, loadOgFonts } = await import('./og-images.mjs');
   const fonts = await loadOgFonts();
   const brain = await fs.readFile(new URL('../../public/images/second-brain/favicon.svg', import.meta.url), 'utf8');
 
@@ -35,6 +35,8 @@ describe('imagens de preview social (og:image)', async () => {
     ['mercado-hoje', mercadoHojeOgSvg(fonts)],
     ['books', booksOgSvg(fonts, { count: 56 })],
     ['books sem dados', booksOgSvg(fonts, { covers: 0 })],
+    ['about', aboutOgSvg(fonts)],
+    ['projects', projectsOgSvg(fonts)],
   ]) {
     it(`${name}: 1200×630, texto em paths (independe de fontes do sistema) e sem NaN`, () => {
       assert.equal(OG_WIDTH, 1200);
@@ -66,6 +68,8 @@ describe('imagens de preview social (og:image)', async () => {
     ['../../lab/index.html', 'og-lab.png'],
     ['../../mercado-hoje/index.html', 'og-mercado-hoje.png'],
     ['../../books/index.html', 'og-books.png'],
+    ['../../about/index.html', 'og-about.png'],
+    ['../../projects/index.html', 'og-projects.png'],
   ]) {
     it(`${page.replace('../../', '')}: og/twitter image absolutas, com tamanho e alt`, async () => {
       const html = await fs.readFile(new URL(page, import.meta.url), 'utf8');

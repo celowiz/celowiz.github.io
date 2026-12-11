@@ -60,6 +60,8 @@ export default defineConfig({
         mercadoHoje: path.resolve(__dirname, 'mercado-hoje/index.html'),
         resultados: path.resolve(__dirname, 'resultados/index.html'),
         books: path.resolve(__dirname, 'books/index.html'),
+        about: path.resolve(__dirname, 'about/index.html'),
+        projects: path.resolve(__dirname, 'projects/index.html'),
       },
       output: {
         manualChunks(id) {
