@@ -11,12 +11,15 @@ type BookshelfProps = {
   books?: Book[];
   titleKey?: string;
   descriptionKey?: string;
+  /** false quando a página já tem o próprio título (ex.: /books/). */
+  showHeading?: boolean;
 };
 
 export default function Bookshelf({
   books: providedBooks,
   titleKey = 'bookshelf.title',
   descriptionKey = 'bookshelf.description',
+  showHeading = true,
 }: BookshelfProps = {}) {
   const { t } = useTranslation();
   const [books, setBooks] = useState<Book[]>([]);
@@ -97,14 +100,20 @@ export default function Bookshelf({
     'h-10 rounded-lg border border-white/10 bg-white/5 px-3 text-sm text-paper placeholder:text-paper/50 focus:border-teal focus:outline-none';
 
   return (
-    <section id="bookshelf" className="scroll-mt-28 bg-ink py-24 sm:py-28">
+    <section id="bookshelf" className={`scroll-mt-28 bg-ink ${showHeading ? 'py-24 sm:py-28' : 'pt-12 pb-10 sm:pt-14 sm:pb-12'}`}>
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <h2 className="text-center font-serif text-4xl tracking-tight text-paper sm:text-5xl">
-          {t(titleKey)}
-        </h2>
-        <p className="mx-auto mt-6 mb-10 max-w-2xl text-center text-paper/70">
-          {t(descriptionKey)}
-        </p>
+        {showHeading ? (
+          <>
+            <h2 className="text-center font-serif text-4xl tracking-tight text-paper sm:text-5xl">
+              {t(titleKey)}
+            </h2>
+            <p className="mx-auto mt-6 mb-10 max-w-2xl text-center text-paper/70">
+              {t(descriptionKey)}
+            </p>
+          </>
+        ) : (
+          <h2 className="sr-only">{t(titleKey)}</h2>
+        )}
 
         <div className="mb-8 flex flex-col gap-3">
           <div className="flex flex-wrap items-center gap-3">

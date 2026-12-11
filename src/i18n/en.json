@@ -4,7 +4,7 @@
         "about": "About Me",
         "skills": "Skills",
         "projects": "Projects",
-        "bookshelf": "My Reading List",
+        "bookshelf": "My Bookshelf",
         "aria": "Main navigation",
         "switchToEnglish": "Switch language to English",
         "switchToPortuguese": "Switch language to Portuguese",
@@ -14,7 +14,7 @@
     "bookshelf": {
         "title": "My Bookshelf",
         "description": "A curated collection of books that have shaped my knowledge and perspective. Click on any book to learn more.",
-        "searchPlaceholder": "Search by title or author...",
+        "searchPlaceholder": "Search by title, theme or tag…",
         "buyOnAmazon": "View on Amazon",
         "loading": "Loading books...",
         "amazonLink": "Buy on Amazon",
@@ -127,8 +127,8 @@
             {
                 "company": "UCSB",
                 "role": "Exchange Student (Science Without Borders)",
-                "period": "Jan 2015 – Jun 2016",
-                "start": "2015-01"
+                "period": "Jun 2015 – Jul 2016",
+                "start": "2015-06"
             }
         ]
     },
@@ -291,7 +291,7 @@
         },
         "notice": {
             "affiliateTitle": "Affiliate notice.",
-            "affiliate": "Book links point to Amazon Brazil with the celowiz05-20 affiliate tag. If you buy through them, I may earn a small commission at no extra cost to you. It helps keep the project going.",
+            "affiliate": "As an Amazon Associate I earn from qualifying purchases. Book links go to Amazon Brazil, at no extra cost to you.",
             "dataTitle": "About the data.",
             "data": "Generated daily from the README and books.csv of the celowiz/second-brain repository. Educational content, not investment advice.",
             "statusTitle": "Link status:"
@@ -308,5 +308,19 @@
             "career": "Career",
             "related-awesome-lists": "Related Awesome Lists"
         }
+    },
+    "books": {
+        "metaTitle": "My Bookshelf · Marcelo Wizenberg",
+        "back": "Back to home",
+        "prompt": "ls ~/bookshelf",
+        "title": "My Bookshelf",
+        "description": "The books that shaped how I think about markets, quantitative finance and software. Filter by theme or language, and tap a book to see its links.",
+        "statBooks": "books",
+        "statThemes": "themes",
+        "statPt": "in Portuguese",
+        "statEn": "in English",
+        "disclosure": "As an Amazon Associate I earn from qualifying purchases.",
+        "note": "A personal reading list, for educational purposes. Not investment advice.",
+        "error": "Could not load the bookshelf right now. Please try again shortly."
     }
 }

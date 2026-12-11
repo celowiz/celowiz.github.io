@@ -313,3 +313,46 @@ export function mercadoHojeOgSvg(fonts) {
     { seed: 17 }
   );
 }
+
+/** Capas do /books/: 7 vagas de 120×180 numa fileira, sobre uma linha de prateleira teal. */
+export const BOOKS_OG_COVER = { width: 120, height: 180, gap: 18, top: 64, max: 7 };
+
+export function booksOgSlots(n = BOOKS_OG_COVER.max) {
+  const { width, height, gap, top } = BOOKS_OG_COVER;
+  const count = Math.max(0, Math.min(n, BOOKS_OG_COVER.max));
+  const total = count * width + Math.max(0, count - 1) * gap;
+  const x0 = Math.round(OG_WIDTH / 2 - total / 2);
+  return Array.from({ length: count }, (_, i) => ({ left: x0 + i * (width + gap), top, width, height }));
+}
+
+/**
+ * Variante do /books/: fileira de capas (encaixadas depois com sharp.composite nas vagas de
+ * booksOgSlots) + título + prompt com a contagem de livros gerada no build.
+ */
+export function booksOgSvg(fonts, { count, covers = BOOKS_OG_COVER.max } = {}) {
+  const slots = booksOgSlots(covers);
+  const shadows = slots
+    .map(
+      (s) =>
+        `<rect x="${s.left + 4}" y="${s.top + 6}" width="${s.width}" height="${s.height}" rx="3" fill="#000000" fill-opacity="0.55"/>` +
+        `<rect x="${s.left}" y="${s.top}" width="${s.width}" height="${s.height}" rx="3" fill="#15171b"/>`
+    )
+    .join('');
+  const shelfY = BOOKS_OG_COVER.top + BOOKS_OG_COVER.height + 10;
+  const shelfX = slots.length ? slots[0].left - 28 : OG_WIDTH / 2 - 300;
+  const shelfW = slots.length ? slots[slots.length - 1].left + BOOKS_OG_COVER.width + 28 - shelfX : 600;
+  const shelf = `<rect x="${shelfX}" y="${shelfY}" width="${shelfW}" height="3" rx="1.5" fill="${COLORS.teal}" fill-opacity="0.55"/>`;
+  const title = textPath(fonts.serif, 'Minha Estante', {
+    x: OG_WIDTH / 2,
+    y: 380,
+    size: 96,
+    fill: COLORS.paper,
+    anchor: 'middle',
+    letterSpacing: -1.2,
+  });
+  const themes = 'quant · investimentos · software · economia';
+  const prompt = Number.isInteger(count) && count > 0 ? `${count} livros · ${themes}` : themes;
+  return frame(shadows + shelf + title.svg + promptLine(fonts, prompt, 450, 26) + footerUrl(fonts, 'celowiz.github.io/books'), {
+    seed: 19,
+  });
+}

@@ -24,7 +24,7 @@ describe('ícones do site (prebuild)', () => {
 });
 
 describe('imagens de preview social (og:image)', async () => {
-  const { OG_WIDTH, OG_HEIGHT, homeOgSvg, secondBrainOgSvg, labOgSvg, mercadoHojeOgSvg, loadOgFonts } = await import('./og-images.mjs');
+  const { OG_WIDTH, OG_HEIGHT, homeOgSvg, secondBrainOgSvg, labOgSvg, mercadoHojeOgSvg, booksOgSvg, booksOgSlots, loadOgFonts } = await import('./og-images.mjs');
   const fonts = await loadOgFonts();
   const brain = await fs.readFile(new URL('../../public/images/second-brain/favicon.svg', import.meta.url), 'utf8');
 
@@ -33,6 +33,8 @@ describe('imagens de preview social (og:image)', async () => {
     ['second-brain', secondBrainOgSvg(fonts, brain)],
     ['lab', labOgSvg(fonts)],
     ['mercado-hoje', mercadoHojeOgSvg(fonts)],
+    ['books', booksOgSvg(fonts, { count: 56 })],
+    ['books sem dados', booksOgSvg(fonts, { covers: 0 })],
   ]) {
     it(`${name}: 1200×630, texto em paths (independe de fontes do sistema) e sem NaN`, () => {
       assert.equal(OG_WIDTH, 1200);
@@ -45,6 +47,15 @@ describe('imagens de preview social (og:image)', async () => {
     });
   }
 
+  it('books: vagas de capa centradas e dentro da imagem', () => {
+    const slots = booksOgSlots(7);
+    assert.equal(slots.length, 7);
+    const left = slots[0].left;
+    const right = OG_WIDTH - (slots[6].left + slots[6].width);
+    assert.ok(Math.abs(left - right) <= 1);
+    assert.ok(slots.every((s) => s.top + s.height < 300));
+  });
+
   it('é determinística (mesmas partículas a cada build)', () => {
     assert.equal(homeOgSvg(fonts), homeOgSvg(fonts));
   });
@@ -54,6 +65,7 @@ describe('imagens de preview social (og:image)', async () => {
     ['../../second-brain/index.html', 'og-second-brain.png'],
     ['../../lab/index.html', 'og-lab.png'],
     ['../../mercado-hoje/index.html', 'og-mercado-hoje.png'],
+    ['../../books/index.html', 'og-books.png'],
   ]) {
     it(`${page.replace('../../', '')}: og/twitter image absolutas, com tamanho e alt`, async () => {
       const html = await fs.readFile(new URL(page, import.meta.url), 'utf8');

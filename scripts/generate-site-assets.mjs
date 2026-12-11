@@ -5,6 +5,8 @@ import sharp from 'sharp';
 import { OG_HEIGHT, OG_WIDTH, homeOgSvg, loadOgFonts, readBrainSvg, secondBrainOgSvg } from './lib/og-images.mjs';
 import { labOgSvg } from './lib/og-images.mjs';
 import { mercadoHojeOgSvg } from './lib/og-images.mjs';
+import { booksOgSlots, booksOgSvg, BOOKS_OG_COVER } from './lib/og-images.mjs';
+import { THEMES } from './lib/books.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -67,6 +69,53 @@ async function writeOgPng(svg, dest) {
   console.log(`wrote ${path.relative(ROOT, dest)} (${OG_WIDTH}×${OG_HEIGHT}, ${Math.round(size / 1024)} KB)`);
 }
 
+/**
+ * Capas para o og:image do /books/: uma por tema (na ordem fixa de THEMES), depois as demais,
+ * sempre na ordem do books.json, pulando capas que são o placeholder. Determinístico.
+ */
+export function pickOgCovers(books, hasRealCover, max = BOOKS_OG_COVER.max) {
+  const usable = books.filter((b) => b?.isbn && hasRealCover(b.isbn));
+  const picked = [];
+  for (const theme of THEMES) {
+    const book = usable.find((b) => b.theme === theme && !picked.includes(b));
+    if (book) picked.push(book);
+  }
+  for (const book of usable) {
+    if (picked.length >= max) break;
+    if (!picked.includes(book)) picked.push(book);
+  }
+  return picked.slice(0, max);
+}
+
+async function writeBooksOg(fonts, dest) {
+  const publicDir = path.join(ROOT, 'public');
+  const books = await fs
+    .readFile(path.join(publicDir, 'books.json'), 'utf8')
+    .then((text) => JSON.parse(text))
+    .catch(() => []);
+  const list = Array.isArray(books) ? books : [];
+  const placeholder = await fs.readFile(path.join(publicDir, 'covers', 'placeholder.webp')).catch(() => null);
+  const coverBuffers = new Map();
+  for (const book of list) {
+    const buf = await fs.readFile(path.join(publicDir, 'covers', `${book.isbn}.webp`)).catch(() => null);
+    if (buf && !(placeholder && buf.equals(placeholder))) coverBuffers.set(book.isbn, buf);
+  }
+  const picked = pickOgCovers(list, (isbn) => coverBuffers.has(isbn));
+  const svg = booksOgSvg(fonts, { count: list.length || undefined, covers: picked.length });
+  if (svg.includes('NaN')) throw new Error('SVG inválido para og-books.png (coordenada NaN)');
+  const slots = booksOgSlots(picked.length);
+  const layers = await Promise.all(
+    picked.map(async (book, i) => ({
+      input: await sharp(coverBuffers.get(book.isbn)).resize(slots[i].width, slots[i].height, { fit: 'cover' }).png().toBuffer(),
+      left: slots[i].left,
+      top: slots[i].top,
+    }))
+  );
+  await sharp(Buffer.from(svg)).composite(layers).png({ compressionLevel: 9, effort: 10 }).toFile(dest);
+  const { size } = await fs.stat(dest);
+  console.log(`wrote ${path.relative(ROOT, dest)} (${OG_WIDTH}×${OG_HEIGHT}, ${picked.length} capas, ${list.length} livros, ${Math.round(size / 1024)} KB)`);
+}
+
 async function copyInterLatin() {
   const source = path.join(
     ROOT,
@@ -86,6 +135,7 @@ export async function generateSiteAssets() {
   await writeOgPng(secondBrainOgSvg(fonts, await readBrainSvg(IMAGES)), path.join(IMAGES, 'og-second-brain.png'));
   await writeOgPng(labOgSvg(fonts), path.join(IMAGES, 'og-lab.png'));
   await writeOgPng(mercadoHojeOgSvg(fonts), path.join(IMAGES, 'og-mercado-hoje.png'));
+  await writeBooksOg(fonts, path.join(IMAGES, 'og-books.png'));
   const favicon = await fs.readFile(FAVICON_SVG, 'utf8');
   await writePngFromSvg(favicon, path.join(IMAGES, 'icon-192.png'), 192, 192);
   await writePngFromSvg(favicon, path.join(IMAGES, 'icon-512.png'), 512, 512);

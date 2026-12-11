@@ -63,7 +63,7 @@ export function BookCard({ book }: BookCardProps) {
               <a
                 href={book.amazonUrl}
                 target="_blank"
-                rel="noopener noreferrer"
+                rel="sponsored noopener noreferrer"
                 className="flex w-full items-center justify-center gap-1 rounded-lg bg-gradient-to-r from-amber-500 to-amber-400 px-2 py-1.5 text-xs font-medium text-black transition-all duration-300 group-hover:from-amber-400 hover:to-amber-300"
                 onClick={(e) => {
                   e.stopPropagation();
@@ -78,7 +78,7 @@ export function BookCard({ book }: BookCardProps) {
                 <a
                   href={book.kindleUrl}
                   target="_blank"
-                  rel="noopener noreferrer"
+                  rel="sponsored noopener noreferrer"
                   aria-label={t('bookshelf.kindleAria', { title: book.title })}
                   className="flex w-full items-center justify-center gap-1 rounded-lg border border-white/15 px-2 py-1 text-[11px] text-paper/70 transition-colors hover:border-teal/60 hover:text-teal focus-visible:border-teal focus-visible:text-teal focus-visible:outline-none"
                   onClick={(e) => {
