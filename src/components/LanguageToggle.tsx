@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next';
+import { setManualLanguage } from '../i18n';
 import { useAnalytics } from '../hooks/useAnalytics';
 import { cn } from '../lib/cn';
 
@@ -17,7 +18,7 @@ export default function LanguageToggle({ scrolled = false }: LanguageToggleProps
 
   const toggleLanguage = () => {
     const newLang = isPortuguese ? 'en' : 'pt';
-    i18n.changeLanguage(newLang);
+    void setManualLanguage(newLang);
     trackLanguageChange(newLang);
   };
 

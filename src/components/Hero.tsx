@@ -29,14 +29,12 @@ function TerminalPrompt() {
     <p className="mt-6 font-mono text-sm tracking-wide text-teal sm:text-base">
       <span className="select-none text-paper/35">$ </span>
       {text}
-      {reduced ? null : (
-        <span
-          className={done ? 'terminal-caret is-done' : 'terminal-caret'}
-          aria-hidden="true"
-        >
-          █
-        </span>
-      )}
+      <span
+        className={reduced ? 'terminal-caret is-static' : done ? 'terminal-caret is-done' : 'terminal-caret'}
+        aria-hidden="true"
+      >
+        █
+      </span>
     </p>
   );
 }
