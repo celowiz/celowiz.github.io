@@ -3,37 +3,14 @@ import { initReactI18next } from 'react-i18next';
 
 import pt from './pt.json';
 import en from './en.json';
+import { resolveInitialLanguage, saveLanguageChoice } from '../lib/language.mjs';
 
-const STORAGE_KEY = 'preferredLanguage';
-
-function detectLanguage(): 'pt' | 'en' {
-  if (typeof window === 'undefined') return 'pt';
-
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-    if (stored === 'en' || stored === 'pt') return stored;
-  } catch {
-    // ignore unavailable storage
-  }
-
-  const nav = (navigator.language || navigator.languages?.[0] || '').toLowerCase();
-  if (nav.startsWith('en')) return 'en';
-  return 'pt';
-}
+// Escolha manual salva > idiomas do navegador (algum pt* → pt, senão en). Ver src/lib/language.mjs.
+const initialLng = resolveInitialLanguage(typeof window === 'undefined' ? undefined : window);
 
 function applyHtmlLang(lng: string) {
   if (typeof document === 'undefined') return;
-  document.documentElement.lang = lng.startsWith('en') ? 'en' : 'pt';
-}
-
-const initialLng = detectLanguage();
-
-try {
-  if (typeof localStorage !== 'undefined' && !localStorage.getItem(STORAGE_KEY)) {
-    localStorage.setItem(STORAGE_KEY, initialLng);
-  }
-} catch {
-  // ignore unavailable storage
+  document.documentElement.lang = lng.startsWith('en') ? 'en' : 'pt-BR';
 }
 
 i18n
@@ -45,6 +22,7 @@ i18n
     },
     lng: initialLng,
     fallbackLng: 'pt',
+    supportedLngs: ['pt', 'en'],
     interpolation: {
       escapeValue: false,
     },
@@ -52,14 +30,18 @@ i18n
 
 applyHtmlLang(initialLng);
 
+// Só a troca feita pelo visitante (botão de idioma) é salva; a detecção nunca é gravada.
 i18n.on('languageChanged', (lng) => {
-  const normalized = lng.startsWith('en') ? 'en' : 'pt';
-  applyHtmlLang(normalized);
-  try {
-    localStorage.setItem(STORAGE_KEY, normalized);
-  } catch {
-    // ignore unavailable storage
-  }
+  applyHtmlLang(lng);
 });
+
+export function setManualLanguage(lng: 'pt' | 'en') {
+  try {
+    saveLanguageChoice(localStorage, lng);
+  } catch {
+    // armazenamento indisponível
+  }
+  return i18n.changeLanguage(lng);
+}
 
 export default i18n;

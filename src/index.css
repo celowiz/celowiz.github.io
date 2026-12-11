@@ -83,18 +83,28 @@ img {
   display: inline-block;
   margin-left: 2px;
   font-size: 0.85em;
-  animation: caretPulse 1.1s steps(1) infinite;
 }
 
+/* Depois de digitar o texto: pisca ligado/desligado, sem transição, ciclo de 1 s. */
 .terminal-caret.is-done {
-  animation: none;
-  opacity: 0.35;
+  animation: caretBlink 1s step-end infinite;
 }
 
-@keyframes caretPulse {
-  50% {
+@keyframes caretBlink {
+  0%,
+  49.99% {
+    opacity: 1;
+  }
+  50%,
+  100% {
     opacity: 0;
   }
+}
+
+/* prefers-reduced-motion: cursor parado e visível. */
+.terminal-caret.is-static {
+  animation: none;
+  opacity: 1;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -108,8 +118,10 @@ img {
     animation: none;
   }
 
-  .terminal-caret {
-    animation: none;
+  .terminal-caret,
+  .terminal-caret.is-done {
+    animation: none !important;
+    opacity: 1 !important;
   }
 }
 
