@@ -5,6 +5,7 @@ import sharp from 'sharp';
 import { OG_HEIGHT, OG_WIDTH, homeOgSvg, loadOgFonts, readBrainSvg, secondBrainOgSvg } from './lib/og-images.mjs';
 import { labOgSvg } from './lib/og-images.mjs';
 import { mercadoHojeOgSvg } from './lib/og-images.mjs';
+import { aboutOgSvg, projectsOgSvg } from './lib/og-images.mjs';
 import { booksOgSlots, booksOgSvg, BOOKS_OG_COVER } from './lib/og-images.mjs';
 import { THEMES } from './lib/books.mjs';
 
@@ -136,6 +137,8 @@ export async function generateSiteAssets() {
   await writeOgPng(labOgSvg(fonts), path.join(IMAGES, 'og-lab.png'));
   await writeOgPng(mercadoHojeOgSvg(fonts), path.join(IMAGES, 'og-mercado-hoje.png'));
   await writeBooksOg(fonts, path.join(IMAGES, 'og-books.png'));
+  await writeOgPng(aboutOgSvg(fonts), path.join(IMAGES, 'og-about.png'));
+  await writeOgPng(projectsOgSvg(fonts), path.join(IMAGES, 'og-projects.png'));
   const favicon = await fs.readFile(FAVICON_SVG, 'utf8');
   await writePngFromSvg(favicon, path.join(IMAGES, 'icon-192.png'), 192, 192);
   await writePngFromSvg(favicon, path.join(IMAGES, 'icon-512.png'), 512, 512);

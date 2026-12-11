@@ -1,9 +1,4 @@
-export const SECTION_IDS = [
-  'hero',
-  'about',
-  'skills',
-  'projects',
-  'bookshelf',
-] as const;
+/** Páginas do portfólio que aparecem na navbar (a home é só o hero e não tem item). */
+export const SITE_PAGES = ['about', 'projects', 'books'] as const;
 
-export type SectionId = (typeof SECTION_IDS)[number];
+export type SitePage = (typeof SITE_PAGES)[number];

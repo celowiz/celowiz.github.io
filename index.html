@@ -2,10 +2,10 @@
 <html lang="pt">
   <head>
     <meta charset="UTF-8" />
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-K+U7uyaIQ2V0nlqkorAvJRczGxOlQnmm/CwM6iApft0=' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
-    <!-- Âncoras antigas que viraram páginas próprias (/#bookshelf → /books/). Roda antes do React.
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-hCIW6sz9+/K8EwUg4cuHeGztiKpgj8uwnWKIJZ/tI6I=' https://*.googletagmanager.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://*.googletagmanager.com; frame-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests" />
+    <!-- Âncoras antigas que viraram páginas próprias (/#projects → /projects/, /#skills → /about/#skills…). Roda antes do React.
          O hash abaixo precisa bater com o CSP (script-src); scripts/lib/seo.test.mjs confere. -->
-    <script id="legacy-anchors">(function(){var r={bookshelf:'/books/',books:'/books/'};var h=location.hash.replace(/^#\/?/,'').replace(/\/$/,'');if(location.pathname==='/'&&r[h]){location.replace(r[h]);}})();</script>
+    <script id="legacy-anchors">(function(){var r={bookshelf:'/books/',books:'/books/',about:'/about/',skills:'/about/#skills',projects:'/projects/',hero:'/'};var h=location.hash.replace(/^#\/?/,'').replace(/\/$/,'');if(location.pathname==='/'&&Object.prototype.hasOwnProperty.call(r,h)){location.replace(r[h]);}})();</script>
     <meta name="referrer" content="strict-origin-when-cross-origin" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Marcelo Wizenberg | Quant & Web Portfolio</title>

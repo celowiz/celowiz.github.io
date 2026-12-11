@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next';
 import { AppWindow, BrainCircuit, Code, Database, Globe } from 'lucide-react';
-import { AnimatedSection } from '../components/AnimatedSection';
 
 const devicon = (name: string) => `/icons/${name}/${name}-original.svg`;
 
@@ -71,53 +70,43 @@ const skills = [
 
 function CategoryIcon({ icon }: { icon: string }) {
   if (icon.startsWith('/')) {
-    return <img src={icon} alt="" width={18} height={18} className="h-[18px] w-[18px]" />;
+    return <img src={icon} alt="" width={16} height={16} className="h-4 w-4" />;
   }
-  if (icon === 'code-xml') return <Code className="h-[18px] w-[18px]" />;
-  if (icon === 'globe') return <Globe className="h-[18px] w-[18px]" />;
-  if (icon === 'brain-circuit') return <BrainCircuit className="h-[18px] w-[18px]" />;
-  if (icon === 'database') return <Database className="h-[18px] w-[18px]" />;
-  if (icon === 'app-window') return <AppWindow className="h-[18px] w-[18px]" />;
+  if (icon === 'code-xml') return <Code className="h-4 w-4" />;
+  if (icon === 'globe') return <Globe className="h-4 w-4" />;
+  if (icon === 'brain-circuit') return <BrainCircuit className="h-4 w-4" />;
+  if (icon === 'database') return <Database className="h-4 w-4" />;
+  if (icon === 'app-window') return <AppWindow className="h-4 w-4" />;
   return null;
 }
 
 export default function Skills() {
   const { t } = useTranslation();
   return (
-    <section id="skills" className="scroll-mt-28 bg-ink py-24 sm:py-28">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <h2 className="font-serif text-4xl tracking-tight text-paper sm:text-5xl">{t('skills.title')}</h2>
-        <div className="mt-12">
-          {skills.map((cat, index) => (
-            <AnimatedSection
-              key={cat.category}
-              delay={index * 40}
-              className="group border-b border-white/10 py-6 transition-transform duration-200 hover:-translate-y-0.5"
-            >
-              <h3 className="mb-4 flex items-center gap-2 text-sm font-medium tracking-wide text-paper">
-                <span className="text-teal">
-                  <CategoryIcon icon={cat.icon} />
-                </span>
-                {t(`skills.${cat.category}`)}
-              </h3>
-              <ul className="flex flex-wrap gap-x-6 gap-y-3">
+    <section id="skills" className="scroll-mt-28 pt-14">
+      <h2 className="font-serif text-2xl text-paper">{t('skills.title')}</h2>
+      <dl className="mt-5 divide-y divide-white/10 border-y border-white/10">
+        {skills.map((cat) => (
+          <div key={cat.category} className="grid gap-x-6 gap-y-2 py-3.5 sm:grid-cols-[11.5rem_1fr]">
+            <dt className="flex items-center gap-2 text-[0.8rem] tracking-wide text-paper/60">
+              <span className="text-teal/80">
+                <CategoryIcon icon={cat.icon} />
+              </span>
+              {t(`skills.${cat.category}`)}
+            </dt>
+            <dd>
+              <ul className="flex flex-wrap gap-x-4 gap-y-1.5">
                 {cat.items.map((item) => (
-                  <li key={item.name} className="flex items-center gap-2 text-sm text-paper/80">
-                    <img
-                      src={item.icon}
-                      alt=""
-                      width={20}
-                      height={20}
-                      className="h-5 w-5"
-                    />
+                  <li key={item.name} className="flex items-center gap-1.5 text-sm text-paper/85">
+                    <img src={item.icon} alt="" width={16} height={16} className="h-4 w-4" />
                     {item.name}
                   </li>
                 ))}
               </ul>
-            </AnimatedSection>
-          ))}
-        </div>
-      </div>
+            </dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

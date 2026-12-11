@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Timeline from '../components/Timeline';
+import Skills from './Skills';
 import { usePrefersReducedMotion } from '../hooks/usePrefersReducedMotion';
 import { asTimelineItems, mergeTimeline } from '../lib/timeline';
 
@@ -59,21 +60,25 @@ export default function About() {
     return () => observer.disconnect();
   }, []);
 
+  // Página compacta: parágrafo, habilidades em grupos e a trajetória, nessa ordem.
   return (
-    <section ref={sectionRef} id="about" className="scroll-mt-28 bg-ink py-24 text-paper sm:py-28">
-      <div className="mx-auto max-w-3xl px-4 sm:px-6">
-        <h2 className="font-serif text-4xl tracking-tight text-paper sm:text-5xl">{t('about.title')}</h2>
-        <p className="mt-8 text-lg leading-relaxed text-paper/75">{t('about.description')}</p>
-        <p className="mt-6 text-base text-paper/80">
+    <div className="mx-auto max-w-3xl px-4 pt-28 pb-20 text-paper sm:px-6 sm:pt-36">
+      <section ref={sectionRef} id="about" className="scroll-mt-28">
+        <h1 className="font-serif text-4xl tracking-tight text-paper sm:text-5xl">{t('about.title')}</h1>
+        <p className="mt-6 text-base leading-relaxed text-paper/75 sm:text-lg">{t('about.description')}</p>
+        <p className="mt-5 text-sm text-paper/80">
           <span className="tabular-nums text-teal">{years}+</span>{' '}
           {t('about.years').toLowerCase()}
           <span className="text-paper/30"> · </span>
           <span className="tabular-nums text-teal">{projects}</span>{' '}
           {t('about.projects').toLowerCase()}
         </p>
-        <h3 className="mt-16 mb-4 font-serif text-2xl text-paper">{t('about.timelineTitle')}</h3>
+      </section>
+      <Skills />
+      <section id="timeline" className="scroll-mt-28 pt-14">
+        <h2 className="mb-4 font-serif text-2xl text-paper">{t('about.timelineTitle')}</h2>
         <Timeline items={items} />
-      </div>
-    </section>
+      </section>
+    </div>
   );
 }

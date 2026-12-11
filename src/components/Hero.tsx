@@ -74,19 +74,13 @@ export default function Hero() {
         <p className="mx-auto mt-8 max-w-xl text-lg text-paper/70 sm:text-xl">
           {t('hero.description')}
         </p>
-        <button
-          type="button"
-          onClick={() => {
-            const element = document.getElementById('projects');
-            if (element) {
-              element.scrollIntoView({ behavior: 'smooth' });
-            }
-          }}
-          className="mt-10 border-b border-teal/50 pb-0.5 text-base text-teal transition-colors hover:border-teal hover:text-teal-dim focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal"
+        <a
+          href="/projects/"
+          className="mt-10 inline-block border-b border-teal/50 pb-0.5 text-base text-teal transition-colors hover:border-teal hover:text-teal-dim focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-teal"
           aria-label={t('hero.ctaAria')}
         >
           {t('hero.cta')}
-        </button>
+        </a>
       </div>
     </section>
   );

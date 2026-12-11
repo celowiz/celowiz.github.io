@@ -28,6 +28,8 @@ const PAGE_PATHS = new Set(['/', '/index.html', '/second-brain', '/second-brain/
 ['/mercado-hoje', '/mercado-hoje/', '/mercado-hoje/index.html'].forEach((p) => PAGE_PATHS.add(p));
 ['/resultados', '/resultados/', '/resultados/index.html'].forEach((p) => PAGE_PATHS.add(p));
 ['/books', '/books/', '/books/index.html'].forEach((p) => PAGE_PATHS.add(p));
+['/about', '/about/', '/about/index.html'].forEach((p) => PAGE_PATHS.add(p));
+['/projects', '/projects/', '/projects/index.html'].forEach((p) => PAGE_PATHS.add(p));
 // Dados do portfólio gerados no build (mudam todo dia): rede primeiro.
 const DATA_PATHS = new Set(['/books.json', '/second-brain.json']);
 DATA_PATHS.add('/mercado-hoje.json'); // Mercado Hoje: muda várias vezes por dia no horário de mercado

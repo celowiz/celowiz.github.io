@@ -356,3 +356,75 @@ export function booksOgSvg(fonts, { count, covers = BOOKS_OG_COVER.max } = {}) {
     seed: 19,
   });
 }
+
+/** Glifo do /about/: linha do tempo horizontal, pontos de tamanhos diferentes (ilustrativo). */
+export function timelineGlyphSvg({ x, y, width }) {
+  const marks = [0.04, 0.2, 0.36, 0.55, 0.72, 0.96];
+  const radii = [5, 7, 5, 9, 6, 11];
+  const line = `<rect x="${x}" y="${y}" width="${width}" height="2" rx="1" fill="${COLORS.paper}" fill-opacity="0.35"/>`;
+  const dots = marks
+    .map((m, i) => {
+      const last = i === marks.length - 1;
+      const cx = (x + width * m).toFixed(1);
+      return `<circle cx="${cx}" cy="${y + 1}" r="${radii[i]}" fill="${last ? COLORS.teal : COLORS.paper}" fill-opacity="${last ? 0.95 : 0.8}"/>`;
+    })
+    .join('');
+  return line + dots;
+}
+
+/** Variante do /about/: linha do tempo + título. */
+export function aboutOgSvg(fonts) {
+  const glyph = timelineGlyphSvg({ x: OG_WIDTH / 2 - 190, y: 150, width: 380 });
+  const title = textPath(fonts.serif, 'Sobre mim', {
+    x: OG_WIDTH / 2,
+    y: 340,
+    size: 112,
+    fill: COLORS.paper,
+    anchor: 'middle',
+    letterSpacing: -1.2,
+  });
+  return frame(
+    glyph + title.svg + promptLine(fonts, 'trajetória · habilidades · ferramentas', 418, 28) + footerUrl(fonts, 'celowiz.github.io/about'),
+    { seed: 23 }
+  );
+}
+
+/** Glifo do /projects/: grade de cartões (3×2), alguns em teal (ilustrativo). */
+export function projectsGlyphSvg({ x, y, cols = 3, rows = 2, cell = 64, gap = 14 }) {
+  const accent = new Set([1, 5]);
+  const out = [];
+  for (let r = 0; r < rows; r += 1) {
+    for (let c = 0; c < cols; c += 1) {
+      const i = r * cols + c;
+      const cx = x + c * (cell + gap);
+      const cy = y + r * (cell * 0.62 + gap);
+      const stroke = accent.has(i) ? COLORS.teal : COLORS.paper;
+      const op = accent.has(i) ? 0.9 : 0.4;
+      out.push(
+        `<rect x="${cx}" y="${cy.toFixed(1)}" width="${cell}" height="${(cell * 0.62).toFixed(1)}" rx="5" fill="none" stroke="${stroke}" stroke-opacity="${op}" stroke-width="2"/>` +
+          `<rect x="${cx + 10}" y="${(cy + 11).toFixed(1)}" width="${cell * 0.42}" height="3" rx="1.5" fill="${stroke}" fill-opacity="${op}"/>`
+      );
+    }
+  }
+  return out.join('');
+}
+
+/** Variante do /projects/: grade de cartões + título. */
+export function projectsOgSvg(fonts) {
+  const cell = 64;
+  const gap = 14;
+  const width = 3 * cell + 2 * gap;
+  const glyph = projectsGlyphSvg({ x: OG_WIDTH / 2 - width / 2, y: 86, cell, gap });
+  const title = textPath(fonts.serif, 'Projetos', {
+    x: OG_WIDTH / 2,
+    y: 340,
+    size: 112,
+    fill: COLORS.paper,
+    anchor: 'middle',
+    letterSpacing: -1.2,
+  });
+  return frame(
+    glyph + title.svg + promptLine(fonts, 'terminal · monitor · regimes · pares · rrg', 418, 28) + footerUrl(fonts, 'celowiz.github.io/projects'),
+    { seed: 29 }
+  );
+}

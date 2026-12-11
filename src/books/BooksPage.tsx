@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import Navbar from '../components/Navbar';
-import Footer from '../components/Footer';
+import PageShell from '../components/PageShell';
 import Bookshelf from '../sections/Bookshelf';
 import { languageOf, themesPresent } from '../lib/bookTaxonomy';
 import type { Book } from '../types/Book';
@@ -16,13 +15,9 @@ function Stat({ value, label }: { value: number | undefined; label: string }) {
 }
 
 export default function BooksPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const [books, setBooks] = useState<Book[] | null>(null);
   const [error, setError] = useState(false);
-
-  useEffect(() => {
-    document.title = t('books.metaTitle');
-  }, [t, i18n.language]);
 
   useEffect(() => {
     let alive = true;
@@ -49,9 +44,7 @@ export default function BooksPage() {
   }, [books]);
 
   return (
-    <div className="bg-ink pb-24 sm:pb-0">
-      <Navbar currentPage="bookshelf" />
-      <main>
+    <PageShell current="books" titleKey="books.metaTitle">
         <header className="border-b border-white/10 bg-ink pt-26 pb-14 sm:pt-38">
           <div className="hero-copy mx-auto max-w-7xl px-5 sm:px-8">
             <p className="font-mono text-sm tracking-wide text-teal sm:text-[0.9rem]">
@@ -85,8 +78,6 @@ export default function BooksPage() {
             {error ? t('books.error') : t('bookshelf.loading')}
           </div>
         )}
-      </main>
-      <Footer />
-    </div>
+    </PageShell>
   );
 }

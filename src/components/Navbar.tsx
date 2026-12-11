@@ -3,13 +3,13 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { motion, useReducedMotion } from 'framer-motion';
-import { BookOpen, Code, FolderKanban, Home, User, type LucideIcon } from 'lucide-react';
+import { BookOpen, FolderKanban, User, type LucideIcon } from 'lucide-react';
 import LanguageToggle from './LanguageToggle';
 import { useActiveSection } from '../hooks/useActiveSection';
 import { useAnalytics } from '../hooks/useAnalytics';
 import { useScrolled } from '../hooks/useScrolled';
 import { cn } from '../lib/cn';
-import { SECTION_IDS } from '../lib/sections';
+import { SITE_PAGES, type SitePage } from '../lib/sections';
 
 type NavItem = {
   id: string;
@@ -18,12 +18,10 @@ type NavItem = {
   icon: LucideIcon;
 };
 
-const NAV_ICONS: Record<string, LucideIcon> = {
-  hero: Home,
+const NAV_ICONS: Record<SitePage, LucideIcon> = {
   about: User,
-  skills: Code,
   projects: FolderKanban,
-  bookshelf: BookOpen,
+  books: BookOpen,
 };
 
 function TubelightNav({
@@ -96,34 +94,22 @@ function TubelightNav({
 
 export type NavSection = { id: string; label: string; icon: LucideIcon };
 
-/** Itens do portfólio que são páginas próprias (fora da rolagem da home). */
-const PAGE_URLS: Record<string, string> = {
-  bookshelf: '/books/',
-};
-
 type NavbarProps = {
-  /** Seções da página. Sem esta prop, usa as seções do portfólio (SECTION_IDS). */
+  /** Seções de rolagem de uma página interna (Lab, Second Brain…). Sem esta prop, usa as páginas do site. */
   sections?: NavSection[];
-  /** Página atual quando ela não é a home (ex.: 'bookshelf' em /books/). */
-  currentPage?: string;
+  /** Página atual do site (about, projects ou books). Na home nenhum item fica ativo. */
+  current?: SitePage;
 };
 
-export default function Navbar({ sections, currentPage }: NavbarProps = {}) {
+export default function Navbar({ sections, current }: NavbarProps = {}) {
   const { t } = useTranslation();
   const { trackSectionView } = useAnalytics();
   const scrolled = useScrolled(16);
-  const onHome = !sections && !currentPage;
   const items: NavItem[] = sections
     ? sections.map(({ id, label, icon }) => ({ id, name: label, url: `#${id}`, icon }))
-    : SECTION_IDS.map((id) => ({
-        id,
-        name: id === 'hero' ? t('navbar.home') : t(`navbar.${id}`),
-        url: PAGE_URLS[id] ?? (onHome ? `#${id}` : id === 'hero' ? '/' : `/#${id}`),
-        icon: NAV_ICONS[id],
-      }));
-  const scrollIds = currentPage ? [] : items.filter((item) => item.url.startsWith('#')).map((item) => item.id);
-  const scrolledSection = useActiveSection(scrollIds, trackSectionView);
-  const activeSection = currentPage ?? scrolledSection;
+    : SITE_PAGES.map((id) => ({ id, name: t(`navbar.${id}`), url: `/${id}/`, icon: NAV_ICONS[id] }));
+  const scrolledSection = useActiveSection(sections ? items.map((item) => item.id) : [], trackSectionView);
+  const activeSection = sections ? scrolledSection : (current ?? '');
 
   return (
     <nav role="navigation" aria-label={t('navbar.aria')}>
