@@ -96,27 +96,34 @@ function TubelightNav({
 
 export type NavSection = { id: string; label: string; icon: LucideIcon };
 
+/** Itens do portfólio que são páginas próprias (fora da rolagem da home). */
+const PAGE_URLS: Record<string, string> = {
+  bookshelf: '/books/',
+};
+
 type NavbarProps = {
   /** Seções da página. Sem esta prop, usa as seções do portfólio (SECTION_IDS). */
   sections?: NavSection[];
+  /** Página atual quando ela não é a home (ex.: 'bookshelf' em /books/). */
+  currentPage?: string;
 };
 
-export default function Navbar({ sections }: NavbarProps = {}) {
+export default function Navbar({ sections, currentPage }: NavbarProps = {}) {
   const { t } = useTranslation();
   const { trackSectionView } = useAnalytics();
   const scrolled = useScrolled(16);
+  const onHome = !sections && !currentPage;
   const items: NavItem[] = sections
     ? sections.map(({ id, label, icon }) => ({ id, name: label, url: `#${id}`, icon }))
     : SECTION_IDS.map((id) => ({
         id,
         name: id === 'hero' ? t('navbar.home') : t(`navbar.${id}`),
-        url: `#${id}`,
+        url: PAGE_URLS[id] ?? (onHome ? `#${id}` : id === 'hero' ? '/' : `/#${id}`),
         icon: NAV_ICONS[id],
       }));
-  const activeSection = useActiveSection(
-    items.map((item) => item.id),
-    trackSectionView,
-  );
+  const scrollIds = currentPage ? [] : items.filter((item) => item.url.startsWith('#')).map((item) => item.id);
+  const scrolledSection = useActiveSection(scrollIds, trackSectionView);
+  const activeSection = currentPage ?? scrolledSection;
 
   return (
     <nav role="navigation" aria-label={t('navbar.aria')}>

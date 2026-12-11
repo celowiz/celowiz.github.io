@@ -128,3 +128,9 @@ export function mapBooks(rows) {
     .filter((row) => normalizeIsbn(row.isbn) && String(row.title ?? '').trim())
     .map(mapBookRow);
 }
+
+/** Resumo das metas do /books/ ("56 livros de …"); sem contagem válida, sai sem número. */
+export function booksSummary(count) {
+  const themes = 'quant, investimentos, software e economia';
+  return Number.isInteger(count) && count > 0 ? `${count} livros de ${themes}` : `Livros de ${themes}`;
+}

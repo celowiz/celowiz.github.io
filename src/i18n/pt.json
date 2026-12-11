@@ -4,7 +4,7 @@
         "about": "Sobre Mim",
         "skills": "Habilidades",
         "projects": "Projetos",
-        "bookshelf": "Lista de Livros",
+        "bookshelf": "Minha Estante",
         "aria": "Navegação principal",
         "switchToEnglish": "Mudar idioma para Inglês",
         "switchToPortuguese": "Mudar idioma para Português",
@@ -14,7 +14,7 @@
     "bookshelf": {
         "title": "Minha Estante",
         "description": "Uma coleção selecionada de livros que moldaram meu conhecimento e perspectiva. Clique em qualquer livro para saber mais.",
-        "searchPlaceholder": "Pesquisar por título ou autor...",
+        "searchPlaceholder": "Buscar por título, tema ou tag…",
         "buyOnAmazon": "Ver na Amazon",
         "loading": "Carregando Livros...",
         "amazonLink": "Comprar na Amazon",
@@ -127,8 +127,8 @@
             {
                 "company": "UCSB",
                 "role": "Aluno Intercambista (Ciência Sem Fronteiras)",
-                "period": "jan/2015 – jun/2016",
-                "start": "2015-01"
+                "period": "jun/2015 – jul/2016",
+                "start": "2015-06"
             }
         ]
     },
@@ -291,7 +291,7 @@
         },
         "notice": {
             "affiliateTitle": "Aviso de afiliado.",
-            "affiliate": "Os links de livros apontam para a Amazon Brasil com a tag de afiliado celowiz05-20. Se você comprar por eles, posso receber uma pequena comissão, sem custo extra para você. Isso ajuda a manter o projeto.",
+            "affiliate": "Como participante do Programa de Associados da Amazon, sou remunerado pelas compras qualificadas efetuadas. Os links de livros vão para a Amazon Brasil, sem custo extra para você.",
             "dataTitle": "Sobre os dados.",
             "data": "Gerado diariamente a partir do README e do books.csv do repositório celowiz/second-brain. Conteúdo educativo, sem recomendação de investimento.",
             "statusTitle": "Status dos links:"
@@ -308,5 +308,19 @@
             "career": "Carreira",
             "related-awesome-lists": "Outras awesome-lists"
         }
+    },
+    "books": {
+        "metaTitle": "Minha Estante · Marcelo Wizenberg",
+        "back": "Voltar ao início",
+        "prompt": "ls ~/estante",
+        "title": "Minha Estante",
+        "description": "Os livros que mais pesaram na minha formação em mercado, finanças quantitativas e software. Filtre por tema ou idioma e toque em um livro para ver os links.",
+        "statBooks": "livros",
+        "statThemes": "temas",
+        "statPt": "em português",
+        "statEn": "em inglês",
+        "disclosure": "Como participante do Programa de Associados da Amazon, sou remunerado pelas compras qualificadas efetuadas.",
+        "note": "Lista pessoal de leitura, com fins educativos. Não é recomendação de investimento.",
+        "error": "Não consegui carregar a estante agora. Tente de novo em instantes."
     }
 }

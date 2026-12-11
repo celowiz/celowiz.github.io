@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import fs from 'fs'
 import path from 'path'
+import { booksSummary } from './scripts/lib/books.mjs'
 
 function spaFallback404() {
   return {
@@ -17,9 +18,30 @@ function spaFallback404() {
   }
 }
 
+/**
+ * /books/: resumo com a contagem de livros nas metas (description, og, twitter), lido do
+ * public/books.json no build (o workflow roda sync-books antes). Sem dados, sai sem número.
+ */
+function booksMetaSummary() {
+  return {
+    name: 'books-meta-summary',
+    transformIndexHtml(html) {
+      if (!html.includes('__BOOKS_SUMMARY__')) return html
+      let count
+      try {
+        const books = JSON.parse(fs.readFileSync(path.resolve(__dirname, 'public/books.json'), 'utf8'))
+        if (Array.isArray(books)) count = books.length
+      } catch {
+        count = undefined
+      }
+      return html.replaceAll('__BOOKS_SUMMARY__', booksSummary(count))
+    },
+  }
+}
+
 // https://vite.dev/config/
 export default defineConfig({
-  plugins: [react(), tailwindcss(), spaFallback404()],
+  plugins: [react(), tailwindcss(), booksMetaSummary(), spaFallback404()],
   base: '/',
   resolve: {
     alias: {
@@ -37,6 +59,7 @@ export default defineConfig({
         lab: path.resolve(__dirname, 'lab/index.html'),
         mercadoHoje: path.resolve(__dirname, 'mercado-hoje/index.html'),
         resultados: path.resolve(__dirname, 'resultados/index.html'),
+        books: path.resolve(__dirname, 'books/index.html'),
       },
       output: {
         manualChunks(id) {
