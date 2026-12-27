@@ -10,6 +10,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { BLOCKS, SITE, SOURCES, buildPayload, validatePayload } from './lib/mercado-hoje.mjs';
+import { fetchWithRetry } from './lib/fetch-with-retry.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -17,7 +18,7 @@ const OUT = path.join(ROOT, 'public', 'mercado-hoje.json');
 const UA = { 'User-Agent': 'celowiz.github.io-mercado-hoje-sync/1.0' };
 
 async function getJson(url) {
-  const r = await fetch(url, { headers: UA, cache: 'no-store', signal: AbortSignal.timeout(20000) });
+  const r = await fetchWithRetry(url, { headers: UA, cache: 'no-store', timeoutMs: 20000 }, { label: `mercado-hoje ${url}` });
   if (!r.ok) throw new Error(`GET ${url}: ${r.status}`);
   return r.json();
 }
