@@ -7,6 +7,7 @@ import {
   mapBooks,
   parseBooksCsv,
 } from './lib/books.mjs';
+import { fetchWithRetry } from './lib/fetch-with-retry.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -111,9 +112,12 @@ async function resolveCover(book, olCovers) {
 }
 
 async function fetchCsv() {
-  const response = await fetch(BOOKS_CSV_URL, {
-    headers: { 'User-Agent': 'celowiz.github.io-books-sync/1.0' },
-  });
+  // Retry com backoff: um 503 momentâneo da planilha (ex.: "Backend.max_conn reached") não derruba o deploy.
+  const response = await fetchWithRetry(
+    BOOKS_CSV_URL,
+    { headers: { 'User-Agent': 'celowiz.github.io-books-sync/1.0' }, timeoutMs: 30000 },
+    { label: 'books.csv' },
+  );
   if (!response.ok) {
     throw new Error(`Failed to fetch books.csv: ${response.status} ${response.statusText}`);
   }

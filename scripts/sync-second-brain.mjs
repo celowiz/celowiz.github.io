@@ -9,6 +9,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { README_URL, buildPayload, validatePayload } from './lib/second-brain.mjs';
+import { fetchWithRetry } from './lib/fetch-with-retry.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
@@ -16,16 +17,18 @@ const OUT = path.join(ROOT, 'public', 'second-brain.json');
 const UA = { 'User-Agent': 'celowiz.github.io-second-brain-sync/1.0' };
 
 async function fetchText(url) {
-  const response = await fetch(url, { headers: UA });
+  const response = await fetchWithRetry(url, { headers: UA, timeoutMs: 30000 }, { label: 'second-brain README' });
   if (!response.ok) throw new Error(`GET ${url}: ${response.status} ${response.statusText}`);
   return response.text();
 }
 
 async function fetchCommit() {
   try {
-    const response = await fetch('https://api.github.com/repos/celowiz/second-brain/commits/main', {
-      headers: { ...UA, Accept: 'application/vnd.github+json' },
-    });
+    const response = await fetchWithRetry(
+      'https://api.github.com/repos/celowiz/second-brain/commits/main',
+      { headers: { ...UA, Accept: 'application/vnd.github+json' }, timeoutMs: 20000 },
+      { label: 'second-brain commit', attempts: 3 },
+    );
     if (!response.ok) return undefined;
     const data = await response.json();
     return typeof data.sha === 'string' ? data.sha.slice(0, 7) : undefined;
